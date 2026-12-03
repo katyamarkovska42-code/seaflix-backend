@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     'users',
     'film_lists',
     'suggestions',
+    'donations',
 ]
 
 AUTH_USER_MODEL = 'users.User'

@@ -17,4 +17,5 @@ urlpatterns = [
     path('api/films/', include('films.urls')),
     path('api/', include('screenings.urls')),
     path('api/', include('suggestions.urls')),
+    path('api/', include('donations.urls')),
 ]
