@@ -79,6 +79,18 @@ class Screening(models.Model):
     def calculate_ends_at(self):
         return self.starts_at + timedelta(minutes=self.film.duration_minutes)
 
+    def get_overlapping_screenings(self):
+        return (
+            Screening.objects
+            .filter(
+                auditorium=self.auditorium,
+                starts_at__lt=self.ends_at,
+                ends_at__gt=self.starts_at,
+            )
+            .exclude(status=self.Status.CANCELLED)
+            .exclude(pk=self.pk)
+        )
+
     def clean(self):
         if not self.starts_at or not self.film_id or not self.auditorium_id:
             return
@@ -93,17 +105,7 @@ class Screening(models.Model):
         if self.status == self.Status.CANCELLED:
             return
 
-        overlapping = (
-            Screening.objects
-            .filter(
-                auditorium=self.auditorium,
-                starts_at__lt=self.ends_at,
-                ends_at__gt=self.starts_at,
-            )
-            .exclude(status=self.Status.CANCELLED)
-            .exclude(pk=self.pk)
-        )
-        if overlapping.exists():
+        if self.get_overlapping_screenings().exists():
             raise ValidationError(
                 {'starts_at': 'The auditorium is already booked for this time.'}
             )
