@@ -5,6 +5,13 @@ from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from notifications.emails import (
+    send_registration_cancelled,
+    send_registration_confirmed,
+    send_screening_cancelled,
+    send_screening_changed,
+    send_seat_available,
+)
 from screenings.exceptions import ConflictError
 from screenings.filters import ScreeningFilter
 from screenings.models import Auditorium, Registration, Screening
@@ -53,6 +60,36 @@ class ScreeningViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(created_by=self.request.user)
 
+    def perform_update(self, serializer):
+        old = self.get_object()
+        old_starts_at = old.starts_at
+        old_auditorium_id = old.auditorium_id
+        old_status = old.status
+
+        screening = serializer.save()
+
+        users = [
+            registration.user
+            for registration in screening.registrations
+            .exclude(status=Registration.Status.CANCELLED)
+            .select_related('user')
+        ]
+        time_or_place_changed = (
+            screening.starts_at != old_starts_at or screening.auditorium_id != old_auditorium_id
+        )
+        reopened = (
+            old_status == Screening.Status.CANCELLED
+            and screening.status == Screening.Status.SCHEDULED
+        )
+
+        if screening.status == Screening.Status.CANCELLED and old_status != Screening.Status.CANCELLED:
+            send_screening_cancelled(screening, users)
+        elif screening.status != Screening.Status.CANCELLED and (time_or_place_changed or reopened):
+            screening.reminder_sent = False
+            screening.save(update_fields=['reminder_sent'])
+            if time_or_place_changed:
+                send_screening_changed(screening, users)
+
     @action(
         detail=True,
         methods=['post', 'delete'],
@@ -63,10 +100,14 @@ class ScreeningViewSet(viewsets.ModelViewSet):
 
         if request.method == 'POST':
             registration = register_user(request.user, screening)
+            send_registration_confirmed(registration)
             serializer = RegistrationSerializer(registration)
             return Response(serializer.data, status=status.HTTP_201_CREATED)
 
-        cancel_registration(request.user, screening)
+        promoted = cancel_registration(request.user, screening)
+        send_registration_cancelled(request.user, screening)
+        if promoted:
+            send_seat_available(promoted)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(
