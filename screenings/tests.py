@@ -141,3 +141,26 @@ class ScreeningModelTest(TestCase):
         self.create_screening(self.start)
         with self.assertRaises(ProtectedError):
             self.film.delete()
+
+    def test_create_without_full_clean_still_checks_conflicts(self):
+        Screening.objects.create(
+            film=self.film,
+            auditorium=self.auditorium,
+            starts_at=self.start,
+        )
+        with self.assertRaises(ValidationError):
+            Screening.objects.create(
+                film=self.film,
+                auditorium=self.auditorium,
+                starts_at=self.start + timedelta(minutes=30),
+            )
+
+    def test_create_without_full_clean_checks_inactive_auditorium(self):
+        self.auditorium.is_active = False
+        self.auditorium.save()
+        with self.assertRaises(ValidationError):
+            Screening.objects.create(
+                film=self.film,
+                auditorium=self.auditorium,
+                starts_at=self.start,
+            )

@@ -110,4 +110,5 @@ class Screening(models.Model):
 
     def save(self, *args, **kwargs):
         self.ends_at = self.calculate_ends_at()
+        self.full_clean()
         super().save(*args, **kwargs)
