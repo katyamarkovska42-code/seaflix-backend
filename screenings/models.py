@@ -62,6 +62,7 @@ class Screening(models.Model):
         blank=True,
         related_name='created_screenings',
     )
+    reminder_sent = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
