@@ -48,7 +48,10 @@ INSTALLED_APPS = [
     'corsheaders',
     'films',
     'screenings',
+    'users',
 ]
+
+AUTH_USER_MODEL = 'users.User'
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
