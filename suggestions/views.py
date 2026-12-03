@@ -1,6 +1,8 @@
+from django.db import IntegrityError, transaction
 from django.db.models import Count, Exists, OuterRef
 from rest_framework import mixins, permissions, status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 
@@ -37,7 +39,11 @@ class FilmSuggestionViewSet(
         return queryset.order_by('-created_at')
 
     def perform_create(self, serializer):
-        serializer.save(suggested_by=self.request.user)
+        try:
+            with transaction.atomic():
+                serializer.save(suggested_by=self.request.user)
+        except IntegrityError:
+            raise ValidationError({'film': ['This film has already been suggested.']})
 
     def destroy(self, request, *args, **kwargs):
         suggestion = self.get_object()
@@ -75,5 +81,9 @@ class FilmSuggestionViewSet(
         serializer = SuggestionStatusSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         suggestion.status = serializer.validated_data['status']
-        suggestion.save()
+        try:
+            with transaction.atomic():
+                suggestion.save()
+        except IntegrityError:
+            raise ValidationError({'status': ['This film already has an open suggestion.']})
         return Response(self.get_serializer(self.get_queryset().get(pk=suggestion.pk)).data)

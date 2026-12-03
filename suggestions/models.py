@@ -34,6 +34,13 @@ class FilmSuggestion(models.Model):
         ordering = ['-created_at']
         verbose_name = 'Film suggestion'
         verbose_name_plural = 'Film suggestions'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['film'],
+                condition=models.Q(status='open'),
+                name='unique_open_suggestion_per_film',
+            ),
+        ]
 
     def __str__(self):
         return f'{self.film.title} ({self.status})'

@@ -1,3 +1,6 @@
+from unittest.mock import patch
+
+from django.db import IntegrityError
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
@@ -71,6 +74,28 @@ class CreateSuggestionTests(SuggestionApiTestCase):
         self.client.force_authenticate(user=self.voter)
         response = self.client.post(self.list_url, {'film': self.film.id}, format='json')
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+    def test_database_forbids_two_open_suggestions_for_same_film(self):
+        self.create_suggestion()
+        with self.assertRaises(IntegrityError):
+            self.create_suggestion()
+
+    def test_database_allows_closed_duplicates(self):
+        self.create_suggestion(status_value=FilmSuggestion.Status.REJECTED)
+        self.create_suggestion(status_value=FilmSuggestion.Status.REJECTED)
+        self.create_suggestion()
+        self.assertEqual(FilmSuggestion.objects.count(), 3)
+
+    def test_parallel_duplicate_returns_400(self):
+        self.create_suggestion()
+        self.client.force_authenticate(user=self.voter)
+        with patch(
+            'suggestions.serializers.FilmSuggestionSerializer.validate_film',
+            side_effect=lambda film: film,
+        ):
+            response = self.client.post(self.list_url, {'film': self.film.id}, format='json')
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(FilmSuggestion.objects.filter(film=self.film).count(), 1)
 
     def test_user_cannot_set_status_on_create(self):
         self.client.force_authenticate(user=self.author)
@@ -213,3 +238,16 @@ class ManageSuggestionTests(SuggestionApiTestCase):
             format='json',
         )
         self.assertEqual(response.status_code, status.HTTP_405_METHOD_NOT_ALLOWED)
+
+    def test_cannot_reopen_when_film_has_open_suggestion(self):
+        rejected = self.create_suggestion(status_value=FilmSuggestion.Status.REJECTED)
+        self.create_suggestion()
+        self.client.force_authenticate(user=self.admin)
+        response = self.client.patch(
+            reverse('suggestion-change-status', args=[rejected.id]),
+            {'status': 'open'},
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        rejected.refresh_from_db()
+        self.assertEqual(rejected.status, FilmSuggestion.Status.REJECTED)
