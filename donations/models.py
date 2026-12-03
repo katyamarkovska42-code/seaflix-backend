@@ -19,6 +19,11 @@ class Donation(models.Model):
     )
     currency = models.CharField(
         max_length=3,
+        choices=[
+            ('UAH', 'Українська гривня'),
+            ('USD', 'Долар США'),
+            ('EUR', 'Євро'),
+        ],
         default='UAH',
     )
     status = models.CharField(
