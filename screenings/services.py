@@ -86,3 +86,62 @@ def cancel_registration(user, screening):
             promoted.waitlisted_at = None
             promoted.save()
     return promoted
+
+
+def mark_attendance(screening, user_id, attended):
+    if screening.starts_at > timezone.now():
+        raise ValidationError(
+            {'screening': 'Attendance can be marked only after the screening has started.'}
+        )
+
+    registration = Registration.objects.filter(
+        screening=screening,
+        user_id=user_id,
+        status=Registration.Status.REGISTERED,
+    ).first()
+    if registration is None:
+        raise NotFound('This user is not registered for this screening.')
+
+    registration.attended = attended
+    registration.save()
+    return registration
+
+
+def get_attendance_rate(registered_count, attended_count):
+    if registered_count == 0:
+        return 0
+    return round(attended_count / registered_count * 100, 1)
+
+
+def get_screening_stats(screening):
+    registrations = screening.registrations
+    registered_count = registrations.filter(status=Registration.Status.REGISTERED).count()
+    attended_count = registrations.filter(
+        status=Registration.Status.REGISTERED,
+        attended=True,
+    ).count()
+    return {
+        'capacity': screening.auditorium.capacity,
+        'registered_count': registered_count,
+        'waitlisted_count': registrations.filter(status=Registration.Status.WAITLISTED).count(),
+        'attended_count': attended_count,
+        'attendance_rate': get_attendance_rate(registered_count, attended_count),
+    }
+
+
+def get_overall_stats():
+    past_screenings = Screening.objects.filter(
+        starts_at__lte=timezone.now(),
+    ).exclude(status=Screening.Status.CANCELLED)
+    registrations = Registration.objects.filter(
+        screening__in=past_screenings,
+        status=Registration.Status.REGISTERED,
+    )
+    registered_count = registrations.count()
+    attended_count = registrations.filter(attended=True).count()
+    return {
+        'screenings_count': past_screenings.count(),
+        'registered_count': registered_count,
+        'attended_count': attended_count,
+        'attendance_rate': get_attendance_rate(registered_count, attended_count),
+    }
