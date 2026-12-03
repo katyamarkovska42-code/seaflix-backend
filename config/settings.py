@@ -27,6 +27,11 @@ load_dotenv(BASE_DIR / '.env')
 
 SECRET_KEY = os.getenv('SECRET_KEY')
 
+LIQPAY_PUBLIC_KEY = os.getenv('LIQPAY_PUBLIC_KEY')
+LIQPAY_PRIVATE_KEY = os.getenv('LIQPAY_PRIVATE_KEY')
+LIQPAY_SANDBOX = True
+LIQPAY_SERVER_URL = os.getenv('LIQPAY_SERVER_URL')
+
 if not SECRET_KEY:
     raise ValueError('SECRET_KEY is not set in the environment.')
 # SECURITY WARNING: don't run with debug turned on in production!
