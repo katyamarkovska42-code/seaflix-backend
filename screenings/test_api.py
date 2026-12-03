@@ -96,7 +96,7 @@ class ScreeningListApiTests(ScreeningApiTestCase):
     def test_filter_screenings_by_date(self):
         self.create_screening()
         self.create_screening(self.start + timedelta(days=3))
-        response = self.client.get(self.list_url, {'date': self.start.date().isoformat()})
+        response = self.client.get(self.list_url, {'date': timezone.localtime(self.start).date().isoformat()})
         self.assertEqual(response.status_code, status.HTTP_200_OK)
         self.assertEqual(response.data['count'], 1)
 
