@@ -155,6 +155,7 @@ class ScreeningCreateApiTests(ScreeningApiTestCase):
         self.client.force_authenticate(user=self.admin)
         response = self.client.post(self.list_url, self.payload(), format='json')
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn('auditorium', response.data)
 
 
 class ScreeningUpdateApiTests(ScreeningApiTestCase):

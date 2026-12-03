@@ -46,6 +46,11 @@ class ScreeningSerializer(serializers.ModelSerializer):
         for field, value in attrs.items():
             setattr(screening, field, value)
 
+        if not screening.auditorium.is_active:
+            raise serializers.ValidationError(
+                {'auditorium': 'This auditorium is not available.'}
+            )
+
         screening.ends_at = screening.calculate_ends_at()
         if (
             screening.status != Screening.Status.CANCELLED
@@ -53,5 +58,4 @@ class ScreeningSerializer(serializers.ModelSerializer):
         ):
             raise ConflictError('The auditorium is already booked for this time.')
 
-        screening.clean()
         return attrs
