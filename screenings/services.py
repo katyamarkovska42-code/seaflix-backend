@@ -89,6 +89,11 @@ def cancel_registration(user, screening):
 
 
 def mark_attendance(screening, user_id, attended):
+    if screening.status == Screening.Status.CANCELLED:
+        raise ValidationError(
+            {'screening': 'Attendance cannot be marked for a cancelled screening.'}
+        )
+
     if screening.starts_at > timezone.now():
         raise ValidationError(
             {'screening': 'Attendance can be marked only after the screening has started.'}

@@ -116,6 +116,21 @@ class MarkAttendanceTests(AttendanceApiTestCase):
         )
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
+    def test_cannot_mark_attendance_for_cancelled_screening(self):
+        self.start_screening()
+        Screening.objects.filter(id=self.screening.id).update(
+            status=Screening.Status.CANCELLED,
+        )
+        self.client.force_authenticate(user=self.admin)
+        response = self.client.post(
+            self.attendance_url(),
+            {'user': self.public_user.id, 'attended': True},
+            format='json',
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        registration = Registration.objects.get(user=self.public_user, screening=self.screening)
+        self.assertFalse(registration.attended)
+        
     def test_cannot_mark_waitlisted_user(self):
         self.start_screening()
         self.client.force_authenticate(user=self.admin)
