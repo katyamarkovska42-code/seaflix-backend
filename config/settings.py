@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     'films',
     'screenings',
     'users',
+    'film_lists',
 ]
 
 AUTH_USER_MODEL = 'users.User'
