@@ -4,10 +4,15 @@ from film_lists.models import UserFilmList
 
 
 class UserFilmListSerializer(serializers.ModelSerializer):
+    user = serializers.HiddenField(
+        default=serializers.CurrentUserDefault()
+    )
+
     class Meta:
         model = UserFilmList
         fields = [
             'id',
+            'user',
             'film',
             'status',
             'rating',

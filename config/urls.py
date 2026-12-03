@@ -14,4 +14,5 @@ urlpatterns = [
 
     path('api/users/', include('users.urls')),
     path('api/', include('film_lists.urls')),
+    path('api/films/', include('films.urls')),
 ]
