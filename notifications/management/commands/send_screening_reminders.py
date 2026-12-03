@@ -23,14 +23,24 @@ class Command(BaseCommand):
         ).select_related('film', 'auditorium')
 
         sent_count = 0
+        failed_count = 0
         for screening in screenings:
             registrations = screening.registrations.filter(
                 status=Registration.Status.REGISTERED,
             ).select_related('user')
+            all_sent = True
             for registration in registrations:
-                send_screening_reminder(registration)
-                sent_count += 1
-            screening.reminder_sent = True
-            screening.save(update_fields=['reminder_sent'])
+                if send_screening_reminder(registration):
+                    sent_count += 1
+                else:
+                    failed_count += 1
+                    all_sent = False
+            if all_sent:
+                screening.reminder_sent = True
+                screening.save(update_fields=['reminder_sent'])
 
         self.stdout.write(self.style.SUCCESS(f'Sent {sent_count} reminder(s).'))
+        if failed_count:
+            self.stdout.write(self.style.WARNING(
+                f'Failed to send {failed_count} reminder(s). They will be retried on the next run.'
+            ))

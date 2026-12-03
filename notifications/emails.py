@@ -18,7 +18,7 @@ def format_screening(screening):
 
 def send_email(user, subject, message):
     if not user.email:
-        return
+        return False
     try:
         send_mail(
             subject=f'Seatflix: {subject}',
@@ -28,6 +28,8 @@ def send_email(user, subject, message):
         )
     except Exception:
         logger.exception('Failed to send email to user_id=%s', user.id)
+        return False
+    return True
 
 
 def send_registration_confirmed(registration):
@@ -77,7 +79,7 @@ def send_screening_cancelled(screening, users):
 
 
 def send_screening_reminder(registration):
-    send_email(
+    return send_email(
         registration.user,
         'Screening reminder',
         f'Reminder: the screening starts soon.\n\n{format_screening(registration.screening)}',

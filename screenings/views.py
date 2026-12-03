@@ -74,14 +74,21 @@ class ScreeningViewSet(viewsets.ModelViewSet):
             .exclude(status=Registration.Status.CANCELLED)
             .select_related('user')
         ]
+        time_or_place_changed = (
+            screening.starts_at != old_starts_at or screening.auditorium_id != old_auditorium_id
+        )
+        reopened = (
+            old_status == Screening.Status.CANCELLED
+            and screening.status == Screening.Status.SCHEDULED
+        )
+
         if screening.status == Screening.Status.CANCELLED and old_status != Screening.Status.CANCELLED:
             send_screening_cancelled(screening, users)
-        elif screening.status != Screening.Status.CANCELLED and (
-            screening.starts_at != old_starts_at or screening.auditorium_id != old_auditorium_id
-        ):
+        elif screening.status != Screening.Status.CANCELLED and (time_or_place_changed or reopened):
             screening.reminder_sent = False
             screening.save(update_fields=['reminder_sent'])
-            send_screening_changed(screening, users)
+            if time_or_place_changed:
+                send_screening_changed(screening, users)
 
     @action(
         detail=True,

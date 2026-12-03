@@ -1,5 +1,6 @@
 from datetime import timedelta
 from io import StringIO
+from unittest.mock import patch
 
 from django.core import mail
 from django.core.management import call_command
@@ -182,6 +183,30 @@ class ReminderCommandTests(NotificationTestCase):
             {'starts_at': (timezone.now() + timedelta(hours=8)).isoformat()},
             format='json',
         )
+        mail.outbox.clear()
+        self.run_command()
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_reminder_is_retried_after_send_failure(self):
+        self.register(self.first)
+        self.move_screening_soon()
+        mail.outbox.clear()
+        with patch('notifications.emails.send_mail', side_effect=OSError('SMTP error')):
+            with self.assertLogs('notifications.emails', level='ERROR'):
+                self.run_command()
+        self.screening.refresh_from_db()
+        self.assertFalse(self.screening.reminder_sent)
+
+        self.run_command()
+        self.screening.refresh_from_db()
+        self.assertTrue(self.screening.reminder_sent)
+        self.assertEqual(len(mail.outbox), 1)
+
+    def test_reopened_screening_gets_reminder_again(self):
+        self.register(self.first)
+        self.move_screening_soon(status=Screening.Status.CANCELLED, reminder_sent=True)
+        self.client.force_authenticate(user=self.admin)
+        self.client.patch(self.detail_url, {'status': 'scheduled'}, format='json')
         mail.outbox.clear()
         self.run_command()
         self.assertEqual(len(mail.outbox), 1)
