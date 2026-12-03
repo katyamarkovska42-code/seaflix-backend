@@ -85,3 +85,24 @@ class RegistrationSerializer(serializers.ModelSerializer):
             'updated_at',
         ]
         read_only_fields = fields
+
+
+class ParticipantSerializer(serializers.ModelSerializer):
+    user_id = serializers.IntegerField(source='user.id', read_only=True)
+    username = serializers.CharField(source='user.username', read_only=True)
+
+    class Meta:
+        model = Registration
+        fields = ['user_id', 'username']
+
+
+class AdminParticipantSerializer(ParticipantSerializer):
+    email = serializers.EmailField(source='user.email', read_only=True)
+
+    class Meta(ParticipantSerializer.Meta):
+        fields = ['user_id', 'username', 'email', 'status', 'attended']
+
+
+class AttendanceSerializer(serializers.Serializer):
+    user = serializers.IntegerField()
+    attended = serializers.BooleanField()
