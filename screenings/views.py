@@ -1,4 +1,4 @@
-from django.db.models import ProtectedError
+from django.db.models import Count, ProtectedError, Q
 from rest_framework import generics, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
@@ -30,7 +30,12 @@ class AuditoriumViewSet(viewsets.ModelViewSet):
 
 
 class ScreeningViewSet(viewsets.ModelViewSet):
-    queryset = Screening.objects.select_related('film', 'auditorium')
+    queryset = Screening.objects.select_related('film', 'auditorium').annotate(
+        registered_count=Count(
+            'registrations',
+            filter=Q(registrations__status=Registration.Status.REGISTERED),
+        ),
+    ).order_by('starts_at')
     serializer_class = ScreeningSerializer
     permission_classes = [IsAdminOrReadOnly]
     filterset_class = ScreeningFilter

@@ -32,17 +32,21 @@ def register_user(user, screening):
 
     if get_registered_count(screening) < screening.auditorium.capacity:
         status = Registration.Status.REGISTERED
+        waitlisted_at = None
     else:
         status = Registration.Status.WAITLISTED
+        waitlisted_at = timezone.now()
 
     if registration:
         registration.status = status
+        registration.waitlisted_at = waitlisted_at
         registration.save()
     else:
         registration = Registration.objects.create(
             user=user,
             screening=screening,
             status=status,
+            waitlisted_at=waitlisted_at,
         )
     return registration
 
@@ -60,6 +64,11 @@ def cancel_registration(user, screening):
     if registration is None:
         raise NotFound('You are not registered for this screening.')
 
+    if screening.starts_at <= timezone.now():
+        raise ValidationError(
+            {'screening': 'Registration cannot be cancelled after the screening has started.'}
+        )
+
     was_registered = registration.status == Registration.Status.REGISTERED
     registration.status = Registration.Status.CANCELLED
     registration.save()
@@ -69,11 +78,11 @@ def cancel_registration(user, screening):
         promoted = (
             screening.registrations
             .filter(status=Registration.Status.WAITLISTED)
-            .order_by('updated_at', 'id')
+            .order_by('waitlisted_at', 'id')
             .first()
         )
         if promoted:
             promoted.status = Registration.Status.REGISTERED
+            promoted.waitlisted_at = None
             promoted.save()
     return promoted
-    

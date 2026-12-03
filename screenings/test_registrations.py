@@ -95,6 +95,23 @@ class RegisterTests(RegistrationApiTestCase):
         response = self.client.get(reverse('screening-detail', args=[self.screening.id]))
         self.assertEqual(response.data['available_seats'], 1)
 
+    def test_available_seats_in_screening_list(self):
+        self.register(self.users[0])
+        self.register(self.users[1])
+        self.register(self.users[2])
+        response = self.client.get(reverse('screening-list'))
+        self.assertEqual(response.data['results'][0]['available_seats'], 0)
+
+    def test_screening_list_query_count_does_not_grow(self):
+        for day in range(2, 6):
+            Screening.objects.create(
+                film=self.film,
+                auditorium=self.auditorium,
+                starts_at=timezone.now() + timedelta(days=day),
+            )
+        with self.assertNumQueries(2):
+            self.client.get(reverse('screening-list'))
+
 
 class CancelTests(RegistrationApiTestCase):
     def test_user_can_cancel_registration(self):
@@ -124,6 +141,27 @@ class CancelTests(RegistrationApiTestCase):
         self.cancel(self.users[2])
         self.assertEqual(self.get_status(self.users[3]), 'waitlisted')
 
+    def test_cannot_cancel_after_screening_started(self):
+        self.register(self.users[0])
+        Screening.objects.filter(id=self.screening.id).update(
+            starts_at=timezone.now() - timedelta(minutes=10),
+        )
+        response = self.cancel(self.users[0])
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(self.get_status(self.users[0]), 'registered')
+
+    def test_waitlist_order_does_not_change_after_edit(self):
+        self.register(self.users[0])
+        self.register(self.users[1])
+        self.register(self.users[2])
+        self.register(self.users[3])
+        first_in_queue = Registration.objects.get(user=self.users[2], screening=self.screening)
+        first_in_queue.attended = False
+        first_in_queue.save()
+        self.cancel(self.users[0])
+        self.assertEqual(self.get_status(self.users[2]), 'registered')
+        self.assertEqual(self.get_status(self.users[3]), 'waitlisted')
+        
     def test_user_can_register_again_after_cancel(self):
         self.register(self.users[0])
         self.cancel(self.users[0])

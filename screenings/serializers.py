@@ -37,7 +37,10 @@ class ScreeningSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'ends_at', 'created_at', 'updated_at']
 
     def get_available_seats(self, obj):
-        return max(obj.auditorium.capacity - get_registered_count(obj), 0)
+        registered_count = getattr(obj, 'registered_count', None)
+        if registered_count is None:
+            registered_count = get_registered_count(obj)
+        return max(obj.auditorium.capacity - registered_count, 0)
 
     def validate_starts_at(self, value):
         if value <= timezone.now():
