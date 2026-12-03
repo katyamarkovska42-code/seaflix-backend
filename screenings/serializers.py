@@ -3,7 +3,8 @@ from rest_framework import serializers
 
 from films.serializers import FilmSerializer
 from screenings.exceptions import ConflictError
-from screenings.models import Auditorium, Screening
+from screenings.models import Auditorium, Registration, Screening
+from screenings.services import get_registered_count
 
 
 class AuditoriumSerializer(serializers.ModelSerializer):
@@ -15,6 +16,7 @@ class AuditoriumSerializer(serializers.ModelSerializer):
 class ScreeningSerializer(serializers.ModelSerializer):
     film_details = FilmSerializer(source='film', read_only=True)
     auditorium_details = AuditoriumSerializer(source='auditorium', read_only=True)
+    available_seats = serializers.SerializerMethodField()
 
     class Meta:
         model = Screening
@@ -28,10 +30,17 @@ class ScreeningSerializer(serializers.ModelSerializer):
             'ends_at',
             'description',
             'status',
+            'available_seats',
             'created_at',
             'updated_at',
         ]
         read_only_fields = ['id', 'ends_at', 'created_at', 'updated_at']
+
+    def get_available_seats(self, obj):
+        registered_count = getattr(obj, 'registered_count', None)
+        if registered_count is None:
+            registered_count = get_registered_count(obj)
+        return max(obj.auditorium.capacity - registered_count, 0)
 
     def validate_starts_at(self, value):
         if value <= timezone.now():
@@ -59,3 +68,20 @@ class ScreeningSerializer(serializers.ModelSerializer):
             raise ConflictError('The auditorium is already booked for this time.')
 
         return attrs
+
+
+class RegistrationSerializer(serializers.ModelSerializer):
+    screening_details = ScreeningSerializer(source='screening', read_only=True)
+
+    class Meta:
+        model = Registration
+        fields = [
+            'id',
+            'screening',
+            'screening_details',
+            'status',
+            'attended',
+            'created_at',
+            'updated_at',
+        ]
+        read_only_fields = fields

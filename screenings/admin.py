@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from screenings.models import Auditorium, Screening
+from screenings.models import Auditorium, Registration, Screening
 
 
 @admin.register(Auditorium)
@@ -51,3 +51,23 @@ class ScreeningAdmin(admin.ModelAdmin):
         if not change:
             obj.created_by = request.user
         super().save_model(request, obj, form, change)
+
+
+@admin.register(Registration)
+class RegistrationAdmin(admin.ModelAdmin):
+    list_display = (
+        'user',
+        'screening',
+        'status',
+        'attended',
+        'created_at',
+    )
+    list_filter = (
+        'status',
+        'attended',
+    )
+    search_fields = (
+        'user__username',
+        'screening__film__title',
+    )
+    ordering = ('-created_at',)

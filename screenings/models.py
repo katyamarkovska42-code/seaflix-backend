@@ -114,3 +114,44 @@ class Screening(models.Model):
         self.ends_at = self.calculate_ends_at()
         self.full_clean()
         super().save(*args, **kwargs)
+
+
+class Registration(models.Model):
+    class Status(models.TextChoices):
+        REGISTERED = 'registered', 'Registered'
+        WAITLISTED = 'waitlisted', 'Waitlisted'
+        CANCELLED = 'cancelled', 'Cancelled'
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='registrations',
+    )
+    screening = models.ForeignKey(
+        Screening,
+        on_delete=models.CASCADE,
+        related_name='registrations',
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.REGISTERED,
+    )
+    attended = models.BooleanField(default=False)
+    waitlisted_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['created_at']
+        verbose_name = 'Registration'
+        verbose_name_plural = 'Registrations'
+        constraints = [
+            models.UniqueConstraint(
+                fields=['user', 'screening'],
+                name='unique_user_screening_registration',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.user.username} - {self.screening} ({self.status})'
