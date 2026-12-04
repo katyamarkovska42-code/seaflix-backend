@@ -1,0 +1,118 @@
+[
+  {
+    "model": "screenings.auditorium",
+    "pk": 101,
+    "fields": {
+      "name": "Кінозал",
+      "building": "Корпус 4",
+      "capacity": 40,
+      "is_active": true
+    }
+  },
+  {
+    "model": "screenings.auditorium",
+    "pk": 102,
+    "fields": {
+      "name": "Аудиторія 3-220",
+      "building": "Корпус 3",
+      "capacity": 25,
+      "is_active": true
+    }
+  },
+  {
+    "model": "screenings.screening",
+    "pk": 101,
+    "fields": {
+      "film": 2,
+      "auditorium": 101,
+      "starts_at": "2026-12-08T16:30:00Z",
+      "ends_at": "2026-12-08T18:26:00Z",
+      "description": "Різдвяний показ: класична історія Діккенса в новій екранізації.",
+      "status": "scheduled",
+      "created_by": null,
+      "reminder_sent": false,
+      "created_at": "2026-12-04T20:00:00Z",
+      "updated_at": "2026-12-04T20:00:00Z"
+    }
+  },
+  {
+    "model": "screenings.screening",
+    "pk": 102,
+    "fields": {
+      "film": 3,
+      "auditorium": 102,
+      "starts_at": "2026-12-10T15:00:00Z",
+      "ends_at": "2026-12-10T16:30:00Z",
+      "description": "Сімейний показ до Дня святого Миколая.",
+      "status": "scheduled",
+      "created_by": null,
+      "reminder_sent": false,
+      "created_at": "2026-12-04T20:00:00Z",
+      "updated_at": "2026-12-04T20:00:00Z"
+    }
+  },
+  {
+    "model": "screenings.screening",
+    "pk": 103,
+    "fields": {
+      "film": 4,
+      "auditorium": 101,
+      "starts_at": "2026-12-12T14:00:00Z",
+      "ends_at": "2026-12-12T15:43:00Z",
+      "description": "Казковий вечір для всіх, хто любить магію.",
+      "status": "scheduled",
+      "created_by": null,
+      "reminder_sent": false,
+      "created_at": "2026-12-04T20:00:00Z",
+      "updated_at": "2026-12-04T20:00:00Z"
+    }
+  },
+  {
+    "model": "screenings.screening",
+    "pk": 104,
+    "fields": {
+      "film": 5,
+      "auditorium": 102,
+      "starts_at": "2026-12-15T16:00:00Z",
+      "ends_at": "2026-12-15T17:48:00Z",
+      "description": "Легкий фільм перед сесією.",
+      "status": "scheduled",
+      "created_by": null,
+      "reminder_sent": false,
+      "created_at": "2026-12-04T20:00:00Z",
+      "updated_at": "2026-12-04T20:00:00Z"
+    }
+  },
+  {
+    "model": "screenings.screening",
+    "pk": 105,
+    "fields": {
+      "film": 6,
+      "auditorium": 101,
+      "starts_at": "2026-12-18T16:30:00Z",
+      "ends_at": "2026-12-18T18:12:00Z",
+      "description": "Новорічна класика - приходьте у святкових светрах.",
+      "status": "scheduled",
+      "created_by": null,
+      "reminder_sent": false,
+      "created_at": "2026-12-04T20:00:00Z",
+      "updated_at": "2026-12-04T20:00:00Z"
+    }
+  },
+  {
+    "model": "screenings.screening",
+    "pk": 106,
+    "fields": {
+      "film": 1,
+      "auditorium": 101,
+      "starts_at": "2026-12-20T15:00:00Z",
+      "ends_at": "2026-12-20T17:49:00Z",
+      "description": "Довгий показ - фільм триває майже три години.",
+      "status": "scheduled",
+      "created_by": null,
+      "reminder_sent": false,
+      "created_at": "2026-12-04T20:00:00Z",
+      "updated_at": "2026-12-04T20:00:00Z"
+    }
+  }
+]
