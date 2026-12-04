@@ -25,7 +25,7 @@ class FilmSuggestionSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'status', 'created_at']
 
-    def get_has_voted(self, obj):
+    def get_has_voted(self, obj) -> bool:
         return bool(getattr(obj, 'has_voted', False))
 
     def validate_film(self, film):
