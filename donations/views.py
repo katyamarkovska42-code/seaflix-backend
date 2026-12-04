@@ -14,13 +14,22 @@ from donations.liqpay import (
     verify_callback_signature,
 )
 from donations.models import Donation
+from donations.schema import (
+    donation_list_schema,
+    donation_payment_schema,
+    liqpay_callback_schema,
+)
 from donations.serializers import DonationSerializer
 
+
+@donation_list_schema
 class DonationListCreateView(generics.ListCreateAPIView):
     serializer_class = DonationSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Donation.objects.none()
         return Donation.objects.filter(user=self.request.user)
 
     def perform_create(self, serializer):
@@ -30,6 +39,7 @@ class DonationListCreateView(generics.ListCreateAPIView):
 class DonationPaymentView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @donation_payment_schema
     def post(self, request, pk):
         try:
             donation = Donation.objects.get(
@@ -63,6 +73,7 @@ class LiqPayCallbackView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @liqpay_callback_schema
     def post(self, request):
         data = request.data.get('data')
         signature = request.data.get('signature')

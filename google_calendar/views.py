@@ -9,11 +9,16 @@ from google_calendar.services import create_google_oauth_flow
 
 from django.core.signing import BadSignature, SignatureExpired
 from google_calendar.models import GoogleCalendarConnection
+from google_calendar.schema import (
+    google_calendar_callback_schema,
+    google_calendar_connect_schema,
+)
 
 
 class GoogleCalendarConnectView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @google_calendar_connect_schema
     def get(self, request):
         state_data = {
             'user_id': request.user.pk,
@@ -42,6 +47,7 @@ class GoogleCalendarConnectView(APIView):
 class GoogleCalendarCallbackView(APIView):
     permission_classes = []
 
+    @google_calendar_callback_schema
     def get(self, request):
         state = request.query_params.get('state')
 
