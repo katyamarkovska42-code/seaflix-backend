@@ -10,6 +10,8 @@ class UserFilmListViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return UserFilmList.objects.none()
         return UserFilmList.objects.filter(user=self.request.user)
 
     def perform_create(self, serializer):
