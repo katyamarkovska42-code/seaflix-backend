@@ -9,7 +9,7 @@
       "description": "A science fiction film about space exploration.",
       "duration_minutes": 169,
       "country": "USA",
-      "poster_url": "https://example.com/interstellar.jpg",
+      "poster_url": "",
       "created_at": "2026-12-03T13:18:46.141Z",
       "updated_at": "2026-12-03T13:18:46.141Z"
     }
