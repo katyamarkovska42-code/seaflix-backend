@@ -154,3 +154,173 @@ Seatflix — це не просто платформа для перегляду
 - Frontend: [Seatflix Frontend](https://github.com/katyamarkovska42-code/seaflix-frontend)
 
 ---
+
+
+---
+
+## Запуск проєкту
+
+### 1. Клонування репозиторію
+
+```bash
+git clone https://github.com/katyamarkovska42-code/seaflix-backend.git
+cd seaflix-backend
+```
+
+### 2. Створення віртуального середовища
+
+```bash
+python -m venv .venv
+```
+
+### 3. Активація віртуального середовища
+
+**Windows (PowerShell):**
+
+```powershell
+.venv\Scripts\activate
+```
+
+**macOS / Linux:**
+
+```bash
+source .venv/bin/activate
+```
+
+### 4. Встановлення залежностей
+
+```bash
+pip install -r requirements.txt
+```
+
+### 5. Створення файлу змінних середовища
+
+**Windows (PowerShell):**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**macOS / Linux:**
+
+```bash
+cp .env.example .env
+```
+
+Після цього необхідно відкрити файл `.env` і заповнити потрібні змінні середовища. Конфіденційні значення не потрібно додавати до Git.
+
+### 6. Застосування міграцій
+
+```bash
+python manage.py migrate
+```
+
+### 7. Створення адміністратора (за потреби)
+
+```bash
+python manage.py createsuperuser
+```
+
+### 8. Запуск сервера
+
+```bash
+python manage.py runserver
+```
+
+Після запуску сервер буде доступний за адресою:
+
+`http://127.0.0.1:8000/`
+
+---
+
+## Змінні середовища
+
+Для роботи проєкту використовується файл `.env`.
+
+| Змінна | Призначення |
+|---|---|
+| `SECRET_KEY` | Секретний ключ Django |
+| `DEBUG` | Режим налагодження |
+| `LIQPAY_PUBLIC_KEY` | Публічний ключ LiqPay |
+| `LIQPAY_PRIVATE_KEY` | Приватний ключ LiqPay |
+| `LIQPAY_SERVER_URL` | URL для серверних запитів LiqPay |
+| `EMAIL_HOST_USER` | Обліковий запис електронної пошти |
+| `EMAIL_HOST_PASSWORD` | Пароль або пароль застосунку для пошти |
+| `DEFAULT_FROM_EMAIL` | Адреса відправника електронних листів |
+| `EMAIL_BACKEND` | Backend Django для надсилання електронних листів |
+| `GOOGLE_CLIENT_ID` | Ідентифікатор клієнта Google OAuth |
+| `GOOGLE_CLIENT_SECRET` | Секрет клієнта Google OAuth |
+| `GOOGLE_REDIRECT_URI` | URL перенаправлення після авторизації Google |
+| `CORS_ALLOWED_ORIGINS` | Список дозволених адрес frontend для CORS, розділених комами |
+
+Для локального запуску потрібно використовувати власні значення змінних відповідно до налаштувань інтеграцій.
+
+---
+
+## API-документація
+
+Проєкт використовує Swagger та ReDoc для перегляду документації API.
+
+- **Swagger UI:** `http://127.0.0.1:8000/api/docs/`
+- **ReDoc:** `http://127.0.0.1:8000/api/redoc/`
+- **OpenAPI Schema:** `http://127.0.0.1:8000/api/schema/`
+
+## Основні API-ендпоінти
+
+### Авторизація
+
+| Метод | Ендпоінт | Призначення |
+|---|---|---|
+| POST | `/api/token/` | Отримання JWT-токенів |
+| POST | `/api/token/refresh/` | Оновлення access-токена |
+
+### Google Calendar
+
+| Метод | Ендпоінт | Призначення |
+|---|---|---|
+| GET | `/api/google-calendar/connect/` | Початок підключення Google Calendar |
+| GET | `/api/google-calendar/callback/` | Обробка відповіді Google OAuth |
+
+### Donations та LiqPay
+
+| Метод | Ендпоінт | Призначення |
+|---|---|---|
+| GET | `/api/donations/` | Перегляд донатів |
+| POST | `/api/donations/` | Створення донату |
+| POST | `/api/donations/<id>/pay/` | Створення платежу через LiqPay |
+| POST | `/api/donations/liqpay/callback/` | Обробка відповіді LiqPay |
+
+---
+
+## Структура проєкту
+
+| Застосунок | Призначення |
+|---|---|
+| `users` | Користувачі та профілі |
+| `films` | Каталог фільмів |
+| `film_lists` | Персональні списки фільмів |
+| `screenings` | Кінопокази та реєстрації учасників |
+| `notifications` | Електронні сповіщення та нагадування про кінопокази |
+| `google_calendar` | Інтеграція з Google Calendar |
+| `donations` | Донати та інтеграція з LiqPay |
+| `suggestions`| Пропозиції фільмів та голосування |
+---
+
+## Команди керування
+
+### Запуск тестів
+
+Для запуску всіх тестів проєкту:
+
+```bash
+python manage.py test
+```
+
+### Надсилання нагадувань про кінопокази
+
+Для запуску команди надсилання нагадувань зареєстрованим учасникам:
+
+```bash
+python manage.py send_screening_reminders
+```
+

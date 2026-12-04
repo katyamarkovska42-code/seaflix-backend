@@ -1,21 +1,29 @@
-import secrets
 import json
+import logging
+import secrets
+
 from django.core import signing
+from django.core.cache import cache
+from django.core.signing import BadSignature, SignatureExpired
+from django.contrib.auth import get_user_model
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from django.core.cache import cache
+
+from google_calendar.models import GoogleCalendarConnection
+from google_calendar.schema import (
+    google_calendar_callback_schema,
+    google_calendar_connect_schema,
+)
 from google_calendar.services import create_google_oauth_flow
 
-from django.core.signing import BadSignature, SignatureExpired
-from google_calendar.models import GoogleCalendarConnection
-import logging
 
 logger = logging.getLogger(__name__)
 
 class GoogleCalendarConnectView(APIView):
     permission_classes = [IsAuthenticated]
 
+    @google_calendar_connect_schema
     def get(self, request):
         state_data = {
             'user_id': request.user.pk,
@@ -49,6 +57,7 @@ class GoogleCalendarConnectView(APIView):
 class GoogleCalendarCallbackView(APIView):
     permission_classes = []
 
+    @google_calendar_callback_schema
     def get(self, request):
         state = request.query_params.get('state')
 
@@ -72,7 +81,6 @@ class GoogleCalendarCallbackView(APIView):
 
         user_id = state_data.get('user_id')
 
-        from django.contrib.auth import get_user_model
         User = get_user_model()
 
         try:
