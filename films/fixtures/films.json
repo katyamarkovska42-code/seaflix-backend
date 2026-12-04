@@ -1,0 +1,92 @@
+[
+  {
+    "model": "films.film",
+    "pk": 1,
+    "fields": {
+      "title": "Interstellar",
+      "original_title": "Interstellar",
+      "release_year": 2014,
+      "description": "A science fiction film about space exploration.",
+      "duration_minutes": 169,
+      "country": "USA",
+      "poster_url": "https://example.com/interstellar.jpg",
+      "created_at": "2026-12-03T13:18:46.141Z",
+      "updated_at": "2026-12-03T13:18:46.141Z"
+    }
+  },
+  {
+    "model": "films.film",
+    "pk": 2,
+    "fields": {
+      "title": "Скрудж і духи Різдва",
+      "original_title": "",
+      "release_year": 2026,
+      "description": "",
+      "duration_minutes": 116,
+      "country": "США, Велика Британія",
+      "poster_url": "",
+      "created_at": "2026-12-04T19:50:49.514Z",
+      "updated_at": "2026-12-04T19:50:49.514Z"
+    }
+  },
+  {
+    "model": "films.film",
+    "pk": 3,
+    "fields": {
+      "title": "S Миколай та загублений лист",
+      "original_title": "",
+      "release_year": 2026,
+      "description": "",
+      "duration_minutes": 90,
+      "country": "Україна",
+      "poster_url": "",
+      "created_at": "2026-12-04T19:50:49.531Z",
+      "updated_at": "2026-12-04T19:50:49.531Z"
+    }
+  },
+  {
+    "model": "films.film",
+    "pk": 4,
+    "fields": {
+      "title": "Чарокрай: Королівство магії",
+      "original_title": "",
+      "release_year": 2026,
+      "description": "",
+      "duration_minutes": 103,
+      "country": "США",
+      "poster_url": "",
+      "created_at": "2026-12-04T19:50:49.543Z",
+      "updated_at": "2026-12-04T19:50:49.543Z"
+    }
+  },
+  {
+    "model": "films.film",
+    "pk": 5,
+    "fields": {
+      "title": "Кіт у капелюсі",
+      "original_title": "",
+      "release_year": 2026,
+      "description": "",
+      "duration_minutes": 108,
+      "country": "США",
+      "poster_url": "",
+      "created_at": "2026-12-04T19:50:49.555Z",
+      "updated_at": "2026-12-04T19:50:49.555Z"
+    }
+  },
+  {
+    "model": "films.film",
+    "pk": 6,
+    "fields": {
+      "title": "Сам удома",
+      "original_title": "",
+      "release_year": 1990,
+      "description": "",
+      "duration_minutes": 102,
+      "country": "США",
+      "poster_url": "",
+      "created_at": "2026-12-04T19:50:49.568Z",
+      "updated_at": "2026-12-04T19:50:49.568Z"
+    }
+  }
+]
