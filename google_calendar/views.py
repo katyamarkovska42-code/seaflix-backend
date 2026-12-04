@@ -1,19 +1,24 @@
-import secrets
 import json
+import logging
+import secrets
+
 from django.core import signing
+from django.core.cache import cache
+from django.core.signing import BadSignature, SignatureExpired
+from django.contrib.auth import get_user_model
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from google_calendar.services import create_google_oauth_flow
-
-from django.core.signing import BadSignature, SignatureExpired
 from google_calendar.models import GoogleCalendarConnection
 from google_calendar.schema import (
     google_calendar_callback_schema,
     google_calendar_connect_schema,
 )
+from google_calendar.services import create_google_oauth_flow
 
+
+logger = logging.getLogger(__name__)
 
 class GoogleCalendarConnectView(APIView):
     permission_classes = [IsAuthenticated]
@@ -38,10 +43,15 @@ class GoogleCalendarConnectView(APIView):
             prompt='consent',
         )
 
+        cache.set(
+            f'google_oauth_verifier_{state}',
+            flow.code_verifier,
+            timeout=600,
+        )
+
         return Response({
             'authorization_url': authorization_url,
         })
-
 
 
 class GoogleCalendarCallbackView(APIView):
@@ -71,7 +81,6 @@ class GoogleCalendarCallbackView(APIView):
 
         user_id = state_data.get('user_id')
 
-        from django.contrib.auth import get_user_model
         User = get_user_model()
 
         try:
@@ -82,17 +91,33 @@ class GoogleCalendarCallbackView(APIView):
                 status=404,
             )
 
-        flow = create_google_oauth_flow(state=state)
+        code_verifier = cache.get(
+            f'google_oauth_verifier_{state}'
+        )
+
+        if not code_verifier:
+            return Response(
+                {'error': 'OAuth verification session expired. Please try again.'},
+                status=400,
+            )
+
+        flow = create_google_oauth_flow(
+            state=state,
+            code_verifier=code_verifier,
+        )
 
         try:
             flow.fetch_token(
                 authorization_response=request.build_absolute_uri()
             )
         except Exception:
+            logger.exception("Google OAuth token exchange failed")
             return Response(
                 {'error': 'Could not complete Google authorization.'},
                 status=400,
             )
+        finally:
+            cache.delete(f'google_oauth_verifier_{state}')
 
         credentials = flow.credentials
 

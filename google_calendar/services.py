@@ -19,7 +19,7 @@ from google_calendar.models import GoogleCalendarEvent
 
 logger = logging.getLogger(__name__)
 
-def create_google_oauth_flow(state=None):
+def create_google_oauth_flow(state=None, code_verifier=None):
     client_config = {
         'web': {
             'client_id': settings.GOOGLE_CLIENT_ID,
@@ -34,7 +34,10 @@ def create_google_oauth_flow(state=None):
         client_config,
         scopes=settings.GOOGLE_CALENDAR_SCOPES,
         state=state,
+        code_verifier=code_verifier,
+        autogenerate_code_verifier=(code_verifier is None),
     )
+
     flow.redirect_uri = settings.GOOGLE_REDIRECT_URI
 
     return flow
