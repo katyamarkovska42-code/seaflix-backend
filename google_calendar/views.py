@@ -1,5 +1,5 @@
 import secrets
-
+import json
 from django.core import signing
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -8,13 +8,8 @@ from rest_framework.views import APIView
 from google_calendar.services import create_google_oauth_flow
 
 from django.core.signing import BadSignature, SignatureExpired
-from django.shortcuts import redirect
-from django.conf import settings
 from google_calendar.models import GoogleCalendarConnection
 
-from django.db import transaction
-
-from google_calendar.services import safe_create_calendar_event
 
 class GoogleCalendarConnectView(APIView):
     permission_classes = [IsAuthenticated]
@@ -98,7 +93,7 @@ class GoogleCalendarCallbackView(APIView):
         GoogleCalendarConnection.objects.update_or_create(
             user=user,
             defaults={
-                'credentials': credentials.to_json(),
+                'credentials': json.loads(credentials.to_json()),
             },
         )
 

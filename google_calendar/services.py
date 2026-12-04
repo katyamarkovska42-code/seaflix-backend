@@ -40,19 +40,24 @@ def create_google_oauth_flow(state=None):
     return flow
 
 
-
 def get_google_calendar_service(user):
     connection = GoogleCalendarConnection.objects.get(user=user)
 
+    stored_credentials = connection.credentials
+
+    # Support both old JSON strings and new dictionaries.
+    if isinstance(stored_credentials, str):
+        stored_credentials = json.loads(stored_credentials)
+
     credentials = Credentials.from_authorized_user_info(
-        json.loads(connection.credentials),
+        stored_credentials,
         scopes=settings.GOOGLE_CALENDAR_SCOPES,
     )
 
     if credentials.expired and credentials.refresh_token:
         credentials.refresh(Request())
 
-        connection.credentials = credentials.to_json()
+        connection.credentials = json.loads(credentials.to_json())
         connection.save(update_fields=['credentials', 'updated_at'])
 
     if not credentials.valid:
