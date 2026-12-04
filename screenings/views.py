@@ -16,6 +16,17 @@ from screenings.exceptions import ConflictError
 from screenings.filters import ScreeningFilter
 from screenings.models import Auditorium, Registration, Screening
 from screenings.permissions import IsAdminOrReadOnly
+from screenings.schema import (
+    attendance_stats_schema,
+    auditorium_schema,
+    cancel_registration_schema,
+    mark_attendance_schema,
+    my_registrations_schema,
+    participants_schema,
+    register_schema,
+    screening_attendance_get_schema,
+    screening_schema,
+)
 from screenings.serializers import (
     AdminParticipantSerializer,
     AttendanceSerializer,
@@ -33,6 +44,7 @@ from screenings.services import (
 )
 
 
+@auditorium_schema
 class AuditoriumViewSet(viewsets.ModelViewSet):
     queryset = Auditorium.objects.all()
     serializer_class = AuditoriumSerializer
@@ -46,6 +58,7 @@ class AuditoriumViewSet(viewsets.ModelViewSet):
             raise ConflictError('Auditorium has screenings and cannot be deleted.')
 
 
+@screening_schema
 class ScreeningViewSet(viewsets.ModelViewSet):
     queryset = Screening.objects.select_related('film', 'auditorium').annotate(
         registered_count=Count(
@@ -90,6 +103,8 @@ class ScreeningViewSet(viewsets.ModelViewSet):
             if time_or_place_changed:
                 send_screening_changed(screening, users)
 
+    @register_schema
+    @cancel_registration_schema
     @action(
         detail=True,
         methods=['post', 'delete'],
@@ -110,6 +125,7 @@ class ScreeningViewSet(viewsets.ModelViewSet):
             send_seat_available(promoted)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+    @participants_schema
     @action(
         detail=True,
         methods=['get'],
@@ -131,6 +147,8 @@ class ScreeningViewSet(viewsets.ModelViewSet):
             serializer = ParticipantSerializer(registrations, many=True)
         return Response(serializer.data)
 
+    @screening_attendance_get_schema
+    @mark_attendance_schema
     @action(
         detail=True,
         methods=['get', 'post'],
@@ -152,11 +170,14 @@ class ScreeningViewSet(viewsets.ModelViewSet):
         return Response(get_screening_stats(screening))
 
 
+@my_registrations_schema
 class MyRegistrationListView(generics.ListAPIView):
     serializer_class = RegistrationSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):
+            return Registration.objects.none()
         return (
             Registration.objects
             .filter(user=self.request.user)
@@ -165,6 +186,7 @@ class MyRegistrationListView(generics.ListAPIView):
         )
 
 
+@attendance_stats_schema
 class AttendanceStatsView(APIView):
     permission_classes = [IsAdminUser]
 
