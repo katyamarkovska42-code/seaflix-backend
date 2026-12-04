@@ -158,7 +158,7 @@ Seatflix — це не просто платформа для перегляду
 
 ---
 
-## Запуск Backend
+## Запуск проєкту
 
 ### 1. Клонування репозиторію
 
@@ -167,24 +167,75 @@ git clone https://github.com/katyamarkovska42-code/seaflix-backend.git
 cd seaflix-backend
 ```
 
-### 2. Створення та активація віртуального середовища
+### 2. Створення віртуального середовища
 
-Для Windows PowerShell:
-
-```powershell
+```bash
 python -m venv .venv
-.venv\Scripts\Activate.ps1
 ```
 
-### 3. Встановлення залежностей
+### 3. Активація віртуального середовища
+
+**Windows (PowerShell):**
+
+```powershell
+.venv\Scripts\activate
+```
+
+**macOS / Linux:**
+
+```bash
+source .venv/bin/activate
+```
+
+### 4. Встановлення залежностей
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Налаштування змінних середовища
+### 5. Створення файлу змінних середовища
 
-Основні змінні середовища:
+**Windows (PowerShell):**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**macOS / Linux:**
+
+```bash
+cp .env.example .env
+```
+
+Після цього необхідно відкрити файл `.env` і заповнити потрібні змінні середовища. Конфіденційні значення не потрібно додавати до Git.
+
+### 6. Застосування міграцій
+
+```bash
+python manage.py migrate
+```
+
+### 7. Створення адміністратора (за потреби)
+
+```bash
+python manage.py createsuperuser
+```
+
+### 8. Запуск сервера
+
+```bash
+python manage.py runserver
+```
+
+Після запуску сервер буде доступний за адресою:
+
+`http://127.0.0.1:8000/`
+
+---
+
+## Змінні середовища
+
+Для роботи проєкту використовується файл `.env`.
 
 | Змінна | Призначення |
 |---|---|
@@ -192,104 +243,85 @@ pip install -r requirements.txt
 | `DEBUG` | Режим налагодження |
 | `LIQPAY_PUBLIC_KEY` | Публічний ключ LiqPay |
 | `LIQPAY_PRIVATE_KEY` | Приватний ключ LiqPay |
-| `LIQPAY_SERVER_URL` | URL сервера LiqPay |
-| `EMAIL_HOST_USER` | Email для надсилання сповіщень |
-| `EMAIL_HOST_PASSWORD` | Пароль застосунку для пошти |
-| `DEFAULT_FROM_EMAIL` | Адреса відправника листів |
-| `GOOGLE_CLIENT_ID` | Client ID Google OAuth |
-| `GOOGLE_CLIENT_SECRET` | Client Secret Google OAuth |
-| `GOOGLE_REDIRECT_URI` | URL перенаправлення після Google OAuth |
+| `LIQPAY_SERVER_URL` | URL для серверних запитів LiqPay |
+| `EMAIL_HOST_USER` | Обліковий запис електронної пошти |
+| `EMAIL_HOST_PASSWORD` | Пароль або пароль застосунку для пошти |
+| `DEFAULT_FROM_EMAIL` | Адреса відправника електронних листів |
+| `EMAIL_BACKEND` | Backend Django для надсилання електронних листів |
+| `GOOGLE_CLIENT_ID` | Ідентифікатор клієнта Google OAuth |
+| `GOOGLE_CLIENT_SECRET` | Секрет клієнта Google OAuth |
+| `GOOGLE_REDIRECT_URI` | URL перенаправлення після авторизації Google |
+| `CORS_ALLOWED_ORIGINS` | Список дозволених адрес frontend для CORS, розділених комами |
 
-### 5. Виконання міграцій
-
-```bash
-python manage.py migrate
-```
-
-### 6. Створення адміністратора
-
-```bash
-python manage.py createsuperuser
-```
-
-### 7. Запуск сервера
-
-```bash
-python manage.py runserver
-```
-
-Після запуску:
-
-- Backend: http://127.0.0.1:8000/
-- Адміністративна панель: http://127.0.0.1:8000/admin/
+Для локального запуску потрібно використовувати власні значення змінних відповідно до налаштувань інтеграцій.
 
 ---
 
-## API документація
+## API-документація
 
-Документація API доступна після запуску сервера:
+Проєкт використовує Swagger та ReDoc для перегляду документації API.
 
-| Документація | URL |
-|---|---|
-| Swagger UI | http://127.0.0.1:8000/api/docs/ |
-| ReDoc | http://127.0.0.1:8000/api/redoc/ |
-| OpenAPI Schema | http://127.0.0.1:8000/api/schema/ |
+- **Swagger UI:** `http://127.0.0.1:8000/api/docs/`
+- **ReDoc:** `http://127.0.0.1:8000/api/redoc/`
+- **OpenAPI Schema:** `http://127.0.0.1:8000/api/schema/`
 
-## Автентифікація
+## Основні API-ендпоінти
 
-Для отримання JWT-токенів використовуються такі ендпоінти:
+### Авторизація
 
 | Метод | Ендпоінт | Призначення |
 |---|---|---|
-| POST | `/api/token/` | Отримання access та refresh токенів |
-| POST | `/api/token/refresh/` | Оновлення access токена |
-
-Для доступу до захищених ендпоінтів потрібно передавати access token у заголовку:
-
-```http
-Authorization: Bearer <access_token>
-```
-
-## Інтеграції
+| POST | `/api/token/` | Отримання JWT-токенів |
+| POST | `/api/token/refresh/` | Оновлення access-токена |
 
 ### Google Calendar
-
-Інтеграція дозволяє користувачам під'єднувати Google Calendar та працювати з подіями кінопоказів у власному календарі.
-
-Основні ендпоінти:
 
 | Метод | Ендпоінт | Призначення |
 |---|---|---|
 | GET | `/api/google-calendar/connect/` | Початок підключення Google Calendar |
 | GET | `/api/google-calendar/callback/` | Обробка відповіді Google OAuth |
 
-Для роботи інтеграції необхідно налаштувати Google OAuth credentials у Google Cloud Console та вказати відповідний redirect URI.
-
-### LiqPay
-
-Інтеграція з LiqPay використовується для приймання добровільних донатів на підтримку кіноклубу.
-
-Основні ендпоінти:
+### Donations та LiqPay
 
 | Метод | Ендпоінт | Призначення |
 |---|---|---|
-| GET / POST | `/api/donations/` | Перегляд та створення донатів |
-| POST | `/api/donations/<id>/pay/` | Створення платежу |
-| POST | `/api/donations/liqpay/callback/` | Обробка відповіді від LiqPay |
+| GET | `/api/donations/` | Перегляд донатів |
+| POST | `/api/donations/` | Створення донату |
+| POST | `/api/donations/<id>/pay/` | Створення платежу через LiqPay |
+| POST | `/api/donations/liqpay/callback/` | Обробка відповіді LiqPay |
 
-Для тестування платежів використовується sandbox-режим LiqPay.
+---
 
-## Структура Backend
-
-Backend побудований на Django та поділений на окремі застосунки:
+## Структура проєкту
 
 | Застосунок | Призначення |
 |---|---|
 | `users` | Користувачі та профілі |
 | `films` | Каталог фільмів |
-| `film_lists` | Списки фільмів користувачів |
-| `screenings` | Кінопокази та реєстрації |
-| `suggestions` | Пропозиції фільмів та голосування |
-| `donations` | Донати та інтеграція з LiqPay |
+| `film_lists` | Персональні списки фільмів |
+| `auditoriums` | Аудиторії для кінопоказів |
+| `screenings` | Кінопокази та реєстрації учасників |
+| `notifications` | Електронні сповіщення та нагадування про кінопокази |
 | `google_calendar` | Інтеграція з Google Calendar |
-| `config` | Налаштування Django-проєкту |
+| `donations` | Донати та інтеграція з LiqPay |
+
+---
+
+## Команди керування
+
+### Запуск тестів
+
+Для запуску всіх тестів проєкту:
+
+```bash
+python manage.py test
+```
+
+### Надсилання нагадувань про кінопокази
+
+Для запуску команди надсилання нагадувань зареєстрованим учасникам:
+
+```bash
+python manage.py send_screening_reminders
+```
+
