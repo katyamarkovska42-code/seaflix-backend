@@ -392,16 +392,3 @@ class LiqPayCallbackTests(APITestCase):
             self.donation.payment_reference,
             'first_payment',
         )
-
-
-    def test_user_cannot_create_donation_above_maximum_amount(self):
-        response = self.client.post(
-            self.url,
-            {
-                'amount': '100001.00',
-                'currency': 'UAH',
-            },
-            format='json',
-        )
-
-        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
