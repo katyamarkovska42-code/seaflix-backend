@@ -2,7 +2,7 @@ from unittest.mock import patch, Mock
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core import signing
+from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
 
@@ -27,10 +27,12 @@ class GoogleCalendarConnectTests(TestCase):
         self.client.force_authenticate(user=self.user)
 
         flow = Mock()
+        flow.code_verifier = "test-verifier"
         flow.authorization_url.return_value = (
             'https://accounts.google.com/o/oauth2/auth',
             'test-state',
         )
+
         mock_flow.return_value = flow
 
         response = self.client.get(self.url)
@@ -90,6 +92,8 @@ class GoogleCalendarCallbackTests(TestCase):
         flow = Mock()
         flow.credentials = credentials
         mock_flow.return_value = flow
+
+        cache.set(f"google_oauth_verifier_{state}", "test-verifier")
 
         response = self.client.get(
             self.url,
