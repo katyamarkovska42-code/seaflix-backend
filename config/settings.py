@@ -27,6 +27,11 @@ load_dotenv(BASE_DIR / '.env')
 
 SECRET_KEY = os.getenv('SECRET_KEY')
 
+LIQPAY_PUBLIC_KEY = os.getenv('LIQPAY_PUBLIC_KEY')
+LIQPAY_PRIVATE_KEY = os.getenv('LIQPAY_PRIVATE_KEY')
+LIQPAY_SANDBOX = True
+LIQPAY_SERVER_URL = os.getenv('LIQPAY_SERVER_URL')
+
 if not SECRET_KEY:
     raise ValueError('SECRET_KEY is not set in the environment.')
 # SECURITY WARNING: don't run with debug turned on in production!
@@ -46,6 +51,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'django_filters',
     'corsheaders',
+    'drf_spectacular',
     'films',
     'screenings',
     'users',
@@ -72,7 +78,36 @@ REST_FRAMEWORK = {
         'rest_framework.pagination.PageNumberPagination'
     ),
     'PAGE_SIZE': 10,
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Seatflix API',
+    'DESCRIPTION': (
+        'REST API студентського кіноклубу Seatflix: фільми, кінопокази, '
+        'аудиторії, реєстрації та список очікування, відвідуваність, '
+        'пропозиції фільмів і голосування, особисті списки, донати. '
+        'Для захищених запитів отримайте токен через POST /api/token/ '
+        'і натисніть Authorize.'
+    ),
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
+    'ENUM_NAME_OVERRIDES': {
+        'ScreeningStatusEnum': 'screenings.models.Screening.Status',
+        'RegistrationStatusEnum': 'screenings.models.Registration.Status',
+        'SuggestionStatusEnum': 'suggestions.models.FilmSuggestion.Status',
+    },
+}
+
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        'CORS_ALLOWED_ORIGINS',
+        'http://localhost:5500,http://127.0.0.1:5500',
+    ).split(',')
+    if origin.strip()
+]
 
 
 MIDDLEWARE = [

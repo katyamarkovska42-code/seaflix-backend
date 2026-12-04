@@ -7,10 +7,17 @@ from rest_framework.permissions import IsAdminUser, IsAuthenticated
 from rest_framework.response import Response
 
 from suggestions.models import FilmSuggestion, Vote
+from suggestions.schema import (
+    add_vote_schema,
+    change_status_schema,
+    remove_vote_schema,
+    suggestion_schema,
+)
 from suggestions.serializers import FilmSuggestionSerializer, SuggestionStatusSerializer
 from suggestions.services import add_vote, remove_vote
 
 
+@suggestion_schema
 class FilmSuggestionViewSet(
     mixins.ListModelMixin,
     mixins.RetrieveModelMixin,
@@ -55,6 +62,8 @@ class FilmSuggestionViewSet(
         suggestion.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+    @add_vote_schema
+    @remove_vote_schema
     @action(
         detail=True,
         methods=['post', 'delete'],
@@ -70,6 +79,7 @@ class FilmSuggestionViewSet(
         remove_vote(request.user, suggestion)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
+    @change_status_schema
     @action(
         detail=True,
         methods=['patch'],

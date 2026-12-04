@@ -36,7 +36,7 @@ class ScreeningSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ['id', 'ends_at', 'created_at', 'updated_at']
 
-    def get_available_seats(self, obj):
+    def get_available_seats(self, obj) -> int:
         registered_count = getattr(obj, 'registered_count', None)
         if registered_count is None:
             registered_count = get_registered_count(obj)
