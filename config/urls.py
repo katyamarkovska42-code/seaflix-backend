@@ -23,6 +23,8 @@ urlpatterns = [
     path('api/', include('screenings.urls')),
     path('api/', include('suggestions.urls')),
     path('api/', include('donations.urls')),
+    path('api/google-calendar/', include('google_calendar.urls')),
+
     path('api/schema/', SpectacularAPIView.as_view(), name='schema'),
     path(
         'api/docs/',
